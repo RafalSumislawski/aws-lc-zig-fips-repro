@@ -1,0 +1,22 @@
+FROM ubuntu:24.04
+
+ARG ZIG_VERSION=0.16.0
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    binutils \
+    cmake \
+    curl \
+    golang-go \
+    ninja-build \
+    xz-utils \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL "https://ziglang.org/download/${ZIG_VERSION}/zig-aarch64-linux-${ZIG_VERSION}.tar.xz" \
+    | tar -xJ -C /opt \
+  && ln -s "/opt/zig-aarch64-linux-${ZIG_VERSION}/zig" /usr/local/bin/zig
+
+COPY --chmod=755 scripts/zig-cc scripts/zig-c++ /usr/local/bin/
+
+WORKDIR /work
